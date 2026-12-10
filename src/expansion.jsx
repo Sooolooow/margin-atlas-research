@@ -188,7 +188,7 @@ const stockWatchKey = 'margin-atlas-stock-watch-v1';
 const stockWatchNumbers = [
   { key: 'reference', label: 'Reference price ($)', max: 10000000 },
   { key: 'target', label: 'Watch target ($)', max: 10000000 },
-  { key: 'downside', label: 'Downside price assumption ($)', max: 10000000 },
+  { key: 'downside', label: 'Downside price assumption ($)', min: 0, max: 10000000 },
   { key: 'capital', label: 'Position capital limit ($)', max: 100000000 },
   { key: 'loss', label: 'Modeled loss limit ($)', max: 100000000 },
 ];
@@ -197,9 +197,9 @@ const emptyStockWatch = {
 };
 
 function stockWatchError(watch) {
-  if (stockWatchNumbers.some(({ key, max }) => typeof watch[key] !== 'string' ||
-    (watch[key] !== '' && !(Number(watch[key]) >= 0.01 && Number(watch[key]) <= max)))) {
-    return 'Enter positive amounts within the field limits.';
+  if (stockWatchNumbers.some(({ key, min = 0.01, max }) => typeof watch[key] !== 'string' ||
+    (watch[key] !== '' && !(Number(watch[key]) >= min && Number(watch[key]) <= max)))) {
+    return 'Enter amounts within the field limits.';
   }
   if (typeof watch.referenceDate !== 'string' || typeof watch.note !== 'string' || watch.note.length > 300) {
     return 'Check the date and keep the research note within 300 characters.';
@@ -230,12 +230,14 @@ function StockWatchScenario({ symbol, saved, onSave, onRemove }) {
   const [watch, setWatch] = useState(saved ?? emptyStockWatch);
   const [feedback, setFeedback] = useState('');
   const error = stockWatchError(watch);
-  const reference = Number(watch.reference);
-  const target = Number(watch.target);
-  const downside = Number(watch.downside);
-  const perShareLoss = reference - downside;
-  const canSize = !error && reference > 0 && downside > 0 && Number(watch.capital) > 0 && Number(watch.loss) > 0;
-  const shares = canSize ? Math.floor(Math.min(Number(watch.capital) / reference, Number(watch.loss) / perShareLoss)) : null;
+  const cents = (key) => Math.round(Number(watch[key]) * 100);
+  const reference = cents('reference');
+  const target = cents('target');
+  const perShareLoss = reference - cents('downside');
+  const capital = cents('capital');
+  const loss = cents('loss');
+  const canSize = !error && reference > 0 && watch.downside !== '' && perShareLoss > 0 && capital > 0 && loss > 0;
+  const shares = canSize ? Math.floor(Math.min(capital / reference, loss / perShareLoss)) : null;
   const targetChange = !error && reference > 0 && target > 0 ? (target / reference - 1) * 100 : null;
   const change = (key) => (event) => {
     setWatch({ ...watch, [key]: event.target.value });
@@ -260,10 +262,10 @@ function StockWatchScenario({ symbol, saved, onSave, onRemove }) {
 
   return <details className="model-note">
     <summary>{symbol} watch and sizing {saved && '· Saved'}</summary>
-    <p>Use a manually sourced, dated reference price and your own scenario assumptions. These fields provide no live prices, alerts or orders.</p>
+    <p>Enter a manually sourced, dated reference price and your own scenario assumptions. Prices change here when you edit them.</p>
     <form onSubmit={save}>
       <div className="input-grid">
-        {stockWatchNumbers.map(({ key, label, max }) => <label key={key}>{label}<input type="number" min="0.01" max={max} step="0.01" value={watch[key]} onChange={change(key)} /></label>)}
+        {stockWatchNumbers.map(({ key, label, min = 0.01, max }) => <label key={key}>{label}<input type="number" min={min} max={max} step="0.01" value={watch[key]} onChange={change(key)} /></label>)}
         <label>Reference price date<input type="date" value={watch.referenceDate} onChange={change('referenceDate')} /></label>
         <label>Research note<input type="text" maxLength="300" value={watch.note} onChange={change('note')} placeholder="Source or thesis to revisit" /></label>
       </div>
@@ -274,8 +276,8 @@ function StockWatchScenario({ symbol, saved, onSave, onRemove }) {
       {targetChange !== null && <Value label={`Target move from ${displayDate(watch.referenceDate)} reference`}>{targetChange >= 0 ? '+' : ''}{targetChange.toFixed(1)}%</Value>}
       {shares !== null && <>
         <Value label="Whole shares within both entered limits">{number.format(shares)}</Value>
-        <Value label="Hypothetical entry cost">{decimalDollars.format(shares * reference)}</Value>
-        <Value label="Modeled loss at downside price">{decimalDollars.format(shares * perShareLoss)}</Value>
+        <Value label="Hypothetical entry cost">{decimalDollars.format(shares * reference / 100)}</Value>
+        <Value label="Modeled loss at downside price">{decimalDollars.format(shares * perShareLoss / 100)}</Value>
       </>}
     </div>}
     <p className="subtle">Sizing uses the lower of capital divided by reference price and loss limit divided by the price decline, rounded down. Gaps, slippage, and fees can increase the loss.</p>

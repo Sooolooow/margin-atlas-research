@@ -93,6 +93,12 @@ export const propertyPresets = {
 
 export const realEstateSources = [
   {
+    title: 'Freddie Mac national mortgage benchmark',
+    date: 'March 5, 2026 edition observation',
+    note: 'The national survey 30-year average was 6.00%. Use an actual investor, bridge or commercial quote for the deal. The national benchmark is context for that comparison.',
+    url: 'https://freddiemac.gcs-web.com/news-releases/news-release-details/mortgage-rates-hold-steady-8',
+  },
+  {
     title: 'Fannie Mae single-family eligibility matrix',
     date: 'December 10, 2025',
     note: 'The Desktop Underwriter standard investment-property cash-out matrix includes up to 75% LTV for 1 unit and 70% for 2–4 units. Borrower, transaction and property eligibility and lender overlays still apply.',
@@ -109,6 +115,12 @@ export const realEstateSources = [
     date: '2023 program update and term sheet',
     note: 'The term sheet describes qualifying stabilized 5+ unit properties and offers 80% maximum LTV and 1.25× minimum DSCR subject to program, market and lender terms. Verify underwriting adjustments and property eligibility.',
     url: 'https://multifamily.fanniemae.com/financing-options/small-loans/small-mortgage-loan-program-term-sheet',
+  },
+  {
+    title: 'Fannie Mae multifamily net cash flow guidance',
+    date: 'February 2025 guide update',
+    note: 'Lenders adjust rent, occupancy and operating expense evidence. Underwritten net cash flow accounts for applicable replacement reserves and the refinance calculation can use a lender rate floor.',
+    url: 'https://mfguide.fanniemae.com/system/files/02-10-25-01-04-53-PM/Underwritten%20Net%20Cash%20Flow%20%28Redline%29.pdf',
   },
   {
     title: 'Fannie Mae condo project eligibility announcement',

@@ -118,6 +118,7 @@ function AcquisitionLedger({ result }) {
     { label: 'Other carrying expenses', value: result.carry },
     { label: 'Total through stabilization', value: result.allIn, total: true },
     { label: 'Acquisition loan funded', value: -result.acquisitionLoan },
+    { label: 'Owner cash at purchase, including assessment', value: result.baselineCashOutlay },
     { label: 'Total owner cash by refinance', value: result.preRefiCash, total: true },
   ]} />;
 }
