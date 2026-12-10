@@ -8,8 +8,8 @@
 }
 
 .app-shell { grid-template-columns: clamp(202px, 15vw, 229px) minmax(0, 1fr); }
-.sidebar { gap: 26px; background: radial-gradient(ellipse at 65% 0%, #192b44, transparent 53%), #0b1423; }
-.sidebar nav button { min-height: 44px; padding-block: 11px; gap: 14px; border-inline-start: 3px solid transparent; }
+.sidebar { background: radial-gradient(ellipse at 65% 0%, #192b44, transparent 53%), #0b1423; }
+.sidebar nav button { border-inline-start: 3px solid transparent; }
 .sidebar nav button.active { border-inline-start-color: var(--mint); background: linear-gradient(90deg, #1a4548, #173144); }
 .main-shell { background: radial-gradient(ellipse at 75% 0%, #172943, transparent 48%), #0b1523; }
 .topbar { background: #0b1422e8; }
