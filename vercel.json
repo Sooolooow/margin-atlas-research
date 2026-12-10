@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.js": { "maxDuration": 15 }
+  },
+  "crons": [
+    { "path": "/api/cron/research", "schedule": "0 23 * * *" }
+  ]
+}
