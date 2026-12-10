@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Bot, ChartNoAxesCombined, ChevronRight, Compass, Droplet, FlaskConical, House, Layers, Layers3, MapPin, ReceiptText, RefreshCw, Volume2, VolumeX, Wallet } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Bot, ChartNoAxesCombined, ChevronRight, Compass, Droplet, FlaskConical, House, Layers, Layers3, MapPin, ReceiptText, RefreshCw, ShieldCheck, Volume2, VolumeX, Wallet } from 'lucide-react';
 import { opportunities, investmentOptions } from './opportunity-data.js';
 import { taxItems } from './tax-data.js';
 import { benchmarks, dailyIdeas, signals, treasury } from './research.js';
@@ -10,12 +10,13 @@ import './expansion.css';
 import { IdeaDesk, OperatorDesk, SignalIndex, StockDesk, expansionCounts } from './expansion.jsx';
 import { screenedIdeaScenario } from './idea-universe.js';
 import { ResearchOperations, usePublishedResearch } from './research-operations.jsx';
+import { DecisionDesk, DecisionEntry } from './decision-desk.jsx';
 
 const RealEstateDesk = lazy(() => import('./real-estate.jsx').then(({ RealEstateDesk: component }) => ({ default: component })));
 
 const nav = [
   ['Overview', House], ['Idea Universe', Layers3], ['Stock Desk', ChartNoAxesCombined], ['AI Operators', Bot],
-  ['Real Estate', House], ['Opportunities', Layers], ['Scenario lab', FlaskConical], ['Tax playbook', ReceiptText], ['Capital', Wallet], ['Research desk', BookOpen], ['Research Updates', RefreshCw],
+  ['Real Estate', House], ['Opportunities', Layers], ['Scenario lab', FlaskConical], ['Tax playbook', ReceiptText], ['Capital', Wallet], ['Decision lab', ShieldCheck], ['Research desk', BookOpen], ['Research Updates', RefreshCw],
 ];
 const sectionSlug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const currentSection = () => nav.find(([name]) => `#${sectionSlug(name)}` === location.hash)?.[0] ?? 'Overview';
@@ -250,12 +251,12 @@ function RatingReview({ region, updates, addRating, clearRatings }) {
   </section>;
 }
 
-function ResearchDesk({ briefDate, setBriefDate, ideaDate, followsDevice, setFollowsDevice, market, region, updates, addRating, clearRatings }) {
+function ResearchDesk({ briefDate, setBriefDate, ideaDate, followsDevice, setFollowsDevice, market, region, updates, addRating, clearRatings, openDecision }) {
   return <><Header title="Research desk">Read source dates, the basis for each score, and the gaps that can change a decision.</Header>
     <div className="panel detail section-heading"><div><h2>Briefing calendar</h2><p>Ideas for {displayDate(ideaDate)}. {import.meta.env.BASE_URL === '/' ? 'Treasury refresh uses the selected research date.' : 'Treasury uses the latest observation published by the research job.'}</p><label className="checkbox-line"><input type="checkbox" checked={followsDevice} onChange={(event) => setFollowsDevice(event.target.checked)} />Rotate ideas by device date</label></div><form className="date-controls" onSubmit={(event) => { event.preventDefault(); setBriefDate(new FormData(event.currentTarget).get('briefing')); }}><label>Briefing date<input name="briefing" type="date" min="2020-01-01" required defaultValue={briefDate} /></label><button className="secondary" type="submit">Set date</button></form></div>
     <div className="card-grid">{signals.map((signal) => <article className="panel detail" key={signal.title}><div className="item-kind">{signal.publisher} · {displayDate(signal.date)}</div><h2>{signal.title}</h2><strong className="signal-value">{signal.value}</strong><p>{signal.summary}</p><Sources items={[{ title: signal.publisher, url: signal.source }]} /></article>)}</div>
     <div className="panel detail"><h2>Historical survival rates</h2><p>Population benchmarks for employer establishments. The scenario lab measures cash break-even under its own assumptions.</p><div className="card-grid benchmarks">{benchmarks.map((item) => <article key={item.title}><h3>{item.title}</h3><small>{item.period}</small><ul>{item.values.map((value) => <li key={value}>{value}</li>)}</ul><Sources items={[{ title: 'View cohort data', url: item.source }]} /></article>)}</div></div>
-    <div className="two-columns"><section className="panel detail"><h2>How rankings change</h2><p>The default score weights are {criteria.map((label, index) => `${label.toLowerCase()} ${weights[index]}%`).join(', ')}. Geography changes inputs. Within-budget candidates rank first. Ties favor lower base startup cash.</p><p>Market release changes are evidence to review. Rating inputs reflect a screening judgment that requires verified local quotes, buyer demand and margin history.</p></section><section className="panel detail"><h2>Source coverage</h2><p>Public Treasury, BLS, Census, SBA, regulator and specialist materials. Treasury observation {displayDate(market.date)}{market.retrievedAt ? ` · fetched ${new Date(market.retrievedAt).toLocaleString()}` : ' · verified snapshot'}.</p><p>The local workspace uses a single public Treasury feed. QuickBooks, banking and authenticated social data require a separate connection. The master prompt provides the research workflow for additional sources.</p><Sources items={[{ title: 'U.S. Treasury', url: market.source }]} /></section></div>
+    <div className="two-columns"><section className="panel detail"><h2>How rankings change</h2><p>The default score weights are {criteria.map((label, index) => `${label.toLowerCase()} ${weights[index]}%`).join(', ')}. Geography changes inputs. Within-budget candidates rank first. Ties favor lower base startup cash.</p><p>Market release changes are evidence to review. Rating inputs reflect a screening judgment that requires verified local quotes, buyer demand and margin history.</p></section><section className="panel detail"><h2>Source coverage</h2><p>Treasury observation {displayDate(market.date)}{market.retrievedAt ? ` · fetched ${new Date(market.retrievedAt).toLocaleString()}` : ' · verified snapshot'}. Research Updates shows dated data and source checks from the publication job.</p><p>Use the directory to find primary records and public search channels for a specific question.</p><div className="sources"><button type="button" className="secondary" onClick={() => openDecision('Source directory')}>Open source directory <ArrowRight size={15} /></button></div></section></div>
     <RatingReview region={region} updates={updates} addRating={addRating} clearRatings={clearRatings} />
   </>;
 }
@@ -263,6 +264,7 @@ function ResearchDesk({ briefDate, setBriefDate, ideaDate, followsDevice, setFol
 function App() {
   const [tab, setTab] = useState(currentSection);
   const [ideaStart, setIdeaStart] = useState(null);
+  const [decisionMode, setDecisionMode] = useState('Fraud checks');
   const [customScenario, setCustomScenario] = useState(null);
   const [region, setRegion] = useState('inland');
   const [budget, setBudget] = useState(100000);
@@ -346,6 +348,11 @@ function App() {
     setIdeaStart(start);
   }
 
+  function openDecision(mode) {
+    setDecisionMode(mode);
+    go('Decision lab');
+  }
+
   function modelScreenedIdea(idea) {
     const inputs = screenedIdeaScenario(idea);
     if (!inputs) return;
@@ -407,6 +414,7 @@ function App() {
             ['Ideas screened', expansionCounts.ideas.toLocaleString(), Layers3, 'Idea Universe'], ['Securities covered', expansionCounts.securities, ChartNoAxesCombined, 'Stock Desk'],
             ['AI operating models', expansionCounts.operators, Bot, 'AI Operators'], ['Base-case lowest cash', dollars(result.scenarios[1].minimumCash), Droplet, 'Scenario lab'],
           ].map(([label, value, Icon, destination]) => <button key={label} onClick={() => go(destination)}><Icon size={27} strokeWidth={1.55} /><span><small>{label}</small><strong>{value}</strong></span></button>)}</div>
+          <DecisionEntry open={openDecision} />
           <SignalIndex openIdeas={openIdeas} />
           <div className="metric-grid"><Metric label="Ranked opportunities" value={items.length} tone="mint" /><Metric label="Initial cash range" value={`${compact(Math.min(...items.map(({ cash }) => cash.low)))} – ${compact(Math.max(...items.map(({ cash }) => cash.high)))}`} /><Metric label="Base-case launch payback" value={result.scenarios[1].paybackMonth ? `${result.scenarios[1].paybackMonth} months` : 'Beyond horizon'} detail={result.scenarios[1].minimumCash < 0 ? `Cash shortfall ${dollars(-result.scenarios[1].minimumCash)}` : undefined} tone="amber" /><Metric label="Evidence sources" value={allEvidence.size} /></div>
           <div className="overview-layout"><section className="panel ranking-panel"><div className="section-heading"><h2>Opportunity rankings</h2><button className="text-button" onClick={() => go('Opportunities')}>Full breakdown <ChevronRight size={16} /></button></div><RankingTable items={items} open={open} /></section>
@@ -418,11 +426,12 @@ function App() {
         {tab === 'AI Operators' && <OperatorDesk />}
         {tab === 'Real Estate' && <Suspense fallback={<p role="status">Loading property underwriting…</p>}><RealEstateDesk /></Suspense>}
         {tab === 'Research Updates' && <ResearchOperations research={research} />}
+        {tab === 'Decision lab' && <DecisionDesk mode={decisionMode} setMode={setDecisionMode} />}
         {tab === 'Opportunities' && <><Header title="Opportunities">{locations[region].status} Startup ranges use Inland Empire reference budgets. Get local quotes, then edit startup and reserve inputs in the Scenario lab.</Header><div className="filters"><label>Available startup cash<input aria-label="Available startup cash" type="number" min="0" max="10000000" value={budget} onChange={(event) => setBudget(Math.min(10000000, Math.max(0, Number(event.target.value))))} /></label><label>Risk resilience weight · {risk}<input aria-label="Risk resilience weight" type="range" min="5" max="60" value={risk} onChange={(event) => setRisk(Number(event.target.value))} /></label></div><section className="panel ranking-panel"><RankingTable items={items} open={open} /></section><OpportunityDetail item={item} onModel={modelOpportunity} focusVersion={focusVersion} /></>}
         {tab === 'Scenario lab' && <ScenarioLab item={scenarioItem} input={input} setInput={setOverride} result={result} onReset={() => setOverride(null)} onSave={saveScenario} onRestore={restoreScenario} />}
         {tab === 'Tax playbook' && <TaxPlaybook />}
         {tab === 'Capital' && <CapitalDesk market={market} />}
-        {tab === 'Research desk' && <ResearchDesk briefDate={briefDate} setBriefDate={setBriefDate} ideaDate={ideaDate} followsDevice={followsDevice} setFollowsDevice={setFollowsDevice} market={market} region={region} updates={ratingUpdates} addRating={(update) => saveRatings([...ratingUpdates, update])} clearRatings={() => saveRatings(ratingUpdates.filter((update) => update.region !== region))} />}
+        {tab === 'Research desk' && <ResearchDesk briefDate={briefDate} setBriefDate={setBriefDate} ideaDate={ideaDate} followsDevice={followsDevice} setFollowsDevice={setFollowsDevice} market={market} region={region} updates={ratingUpdates} addRating={(update) => saveRatings([...ratingUpdates, update])} clearRatings={() => saveRatings(ratingUpdates.filter((update) => update.region !== region))} openDecision={openDecision} />}
       </main>
     </div>
   </div>;

@@ -35,13 +35,13 @@ p, li { line-height: 1.48; }
 .subtle, p { color: var(--muted); }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: clamp(205px, 16.55vw, 254px) minmax(0, 1fr); }
-.sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; display: flex; flex-direction: column; gap: 32px; padding: 24px 10px 31px; background: radial-gradient(ellipse at 17% 9%, #0d1420 0%, transparent 48%), var(--nav); border-right: 1px solid #152232; }
+.sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; display: flex; flex-direction: column; gap: 19px; padding: 24px 10px 15px; background: radial-gradient(ellipse at 17% 9%, #0d1420 0%, transparent 48%), var(--nav); border-right: 1px solid #152232; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 13px; text-align: left; border: 0; color: var(--mint); background: transparent; }
 .brand strong, .brand small { display: block; white-space: nowrap; }
 .brand strong { font-size: clamp(1.16rem, 1.63vw, 1.51rem); letter-spacing: -.03em; color: white; font-weight: 730; }
 .brand small { font-size: .85rem; color: var(--muted); margin-top: 2px; }
-.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
-.sidebar nav button, .sound { display: flex; align-items: center; gap: 22px; border: 1px solid transparent; border-radius: 11px; padding: 14px 18px; text-align: left; color: #dce6f5; background: transparent; font-size: 1.065rem; }
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; padding: 3px; scrollbar-width: thin; }
+.sidebar nav button, .sound { display: flex; align-items: center; gap: 12px; border: 1px solid transparent; border-radius: 11px; padding: 10px 12px; text-align: left; color: #dce6f5; background: transparent; font-size: 1rem; }
 .sidebar nav button svg, .sound svg { color: #acbbcb; }
 .sidebar nav button:hover, .sound:hover { background: #172638; }
 .sidebar nav button.active { color: #f8fffd; background: #153232; border-color: #1a4140; font-weight: 670; }
@@ -198,7 +198,7 @@ input[type='range'] { padding: 0; accent-color: var(--mint); }
   .sidebar .brand svg { width: 33px; height: 33px; }
   .sidebar .brand span { position: static; width: auto; height: auto; clip-path: none; }
   .sidebar .sound { grid-column: 2; grid-row: 1; padding: 7px; margin: 0; }
-  .sidebar nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .sidebar nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; overflow: visible; }
   .sidebar nav button { padding: 7px 5px; gap: 4px; font-size: .76rem; white-space: nowrap; }
   .sidebar nav button span { position: static; width: auto; height: auto; clip-path: none; }
   .sidebar nav button svg { width: 15px; height: 15px; }

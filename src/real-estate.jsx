@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { PropertyWorkspace } from './property-workspace.jsx';
 import { ArrowUpRight } from 'lucide-react';
 import { displayDate, dollars } from './model.js';
 import {
@@ -208,6 +209,8 @@ export function RealEstateDesk() {
       <IncomeGoal result={result} />
     </div>
     <AssumptionEditor input={input} settledInput={result.input} update={update} />
+    <PropertyWorkspace preset={preset} input={result.input} onLoad={(scenario) => { setPreset(scenario.preset); setInput(scenario.input); }}
+      onApplyRentRoll={({ units, grossRent, vacancyPct }) => setInput((before) => ({ ...before, units, grossRent, vacancyPct }))} />
     <StressTable cases={cases} />
     <section className="panel detail">
       <h2>Compare the four starting examples</h2>

@@ -143,7 +143,7 @@ export const equityUniverse = [
     ratings: { quality: 93, economics: 91, evidence: 96, resilience: 79, clarity: 89 },
     observation: { label: "GAAP operating margin", value: "61.8%", asOf: "2025-12-31", definition: "FY2026 Q1 GAAP operating income of $6.737B divided by $10.901B of net revenue." },
     evidence: [
-      { title: "Visa FY2026 Q1 Form 10-Q · Jan. 29, 2026", url: "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000045/v-20251231.htm" },
+      { title: "Visa FY2026 Q1 Form 10-Q · Jan. 30, 2026", url: "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000045/0001403161-26-000045-index.htm" },
       { title: "Visa FY2026 Q1 payments and earnings release · Jan. 29, 2026", url: "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000044/q12026earningsrelease.htm" },
     ],
   },

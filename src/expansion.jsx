@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StockWorkspace } from './stock-workspace.jsx';
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Bot, ChevronLeft, ChevronRight, CircleCheck, Search } from 'lucide-react';
 import { ideaUniverse, ideaUniverseMethod, screenIdeas } from './idea-universe.js';
 import { equityCriteria, equityUniverse } from './equity-data.js';
@@ -328,6 +329,7 @@ export function StockDesk() {
         <h3>Research thesis</h3><p>{item.thesis}</p><h3>What could change the thesis</h3><p>{item.catalyst}</p><h3>Risk</h3><p>{item.risk}</p><h3>Price and diligence check</h3><p>{item.gate}</p><Evidence items={item.evidence} />
         {item.kind === 'Stock' && <Valuation key={item.symbol} symbol={item.symbol} />}
         <StockWatchScenario key={`watch-${item.symbol}`} symbol={item.symbol} saved={watches[item.symbol]} onSave={updateWatch} onRemove={(symbol) => updateWatch(symbol, null)} />
+        <StockWorkspace key={`evidence-${item.symbol}`} item={item} watch={watches[item.symbol]} />
         <details><summary>Research score components</summary><div className="score-scales">{equityCriteria.map(({ key, label, weight }) => <Scale key={key} label={`${label} (${weight}%)`} value={item.ratings[key]} />)}</div></details>
       </article>}
     </div>
