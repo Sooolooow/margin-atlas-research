@@ -264,7 +264,7 @@ export const taxItems = [
     ],
   },
   {
-    title: "Affordable rental development and the low-income housing tax credit",
+    title: "Affordable rental development and the low-income housing tax credit (LIHTC)",
     jurisdiction: "Federal",
     type: "Credit",
     summary: "Section 42 can support eligible affordable housing projects through a generally 10-year credit period, with 15 years of federal compliance and potentially longer affordability restrictions. The 2025 law increased the state housing-credit ceiling by 12% under the statutory formula beginning in 2026.",

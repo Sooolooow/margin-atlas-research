@@ -191,7 +191,12 @@ function TaxPlaybook() {
   const [jurisdiction, setJurisdiction] = useState('All');
   const [search, setSearch] = useState('');
   const [equipment, setEquipment] = useState(100000);
-  const results = taxItems.filter((item) => (jurisdiction === 'All' || item.jurisdiction === jurisdiction) && `${item.title} ${item.type} ${item.summary} ${item.qualifies}`.toLowerCase().includes(search.toLowerCase().trim()));
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const results = taxItems.filter((item) => {
+    if (jurisdiction !== 'All' && item.jurisdiction !== jurisdiction) return false;
+    const searchable = [item.title, item.type, item.summary, item.qualifies, item.action, ...item.evidence.map(({ title }) => title)].join(' ').toLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
   return <><Header title="Tax playbook">Federal and California planning based on the March 10, 2026 evidence cutoff. Confirm eligibility and filing decisions with your CPA or enrolled agent.</Header>
     <div className="panel detail section-heading tax-estimate"><div><h2>California manufacturing equipment</h2><p>Illustrative sales/use tax reduction at 3.9375 percentage points on an eligible purchase.</p></div><label>Eligible equipment cost<input type="number" min="0" max="100000000" value={equipment} onChange={(event) => setEquipment(event.target.value === '' ? '' : Math.min(100000000, Math.max(0, Number(event.target.value))))} /></label><strong className="mint">{dollarsAndCents.format(Number(equipment) * 0.039375)}</strong></div>
     <div className="filters"><label>Jurisdiction<select value={jurisdiction} onChange={(event) => setJurisdiction(event.target.value)}>{['All', ...new Set(taxItems.map((item) => item.jurisdiction))].map((value) => <option key={value}>{value}</option>)}</select></label><label>Find a tax item<input type="search" placeholder="Equipment, research, startup…" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
